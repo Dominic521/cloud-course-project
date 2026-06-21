@@ -1,0 +1,10 @@
+﻿FROM swr.cn-southwest-2.myhuaweicloud.com/course2026/pyspark:v9
+
+# 创建数据目录
+RUN mkdir -p /opt/spark/data
+
+# 复制 CSV 数据文件到镜像内
+COPY douban_movies.csv /opt/spark/data/
+
+# 验证文件存在
+RUN ls -lh /opt/spark/data/

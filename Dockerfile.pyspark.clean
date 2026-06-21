@@ -1,0 +1,17 @@
+# 使用阿里云镜像的 Python（国内快速）
+FROM registry.cn-hangzhou.aliyuncs.com/docker-library/python:3.11-slim
+
+# 安装 OpenJDK（Spark 依赖）
+RUN apt-get update && apt-get install -y openjdk-17-jre-headless && rm -rf /var/lib/apt/lists/*
+
+# 安装 PySpark 和 Pandas（使用清华源加速）
+RUN pip install --no-cache-dir -i https://pypi.tuna.tsinghua.edu.cn/simple pyspark==3.4.0 pandas
+
+# 创建数据目录
+RUN mkdir -p /opt/spark/data
+
+# 复制 CSV 数据文件
+COPY douban_movies.csv /opt/spark/data/
+
+# 设置工作目录
+WORKDIR /opt/spark

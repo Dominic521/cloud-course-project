@@ -1,0 +1,24 @@
+# ============ 阶段1：构建（安装依赖） ============
+FROM docker.m.daocloud.io/library/python:3.11-slim AS builder
+
+WORKDIR /build
+
+COPY backend/requirements.txt .
+
+# 将依赖安装到 /build/packages
+RUN pip install --no-cache-dir -r requirements.txt --target /build/packages -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+# ============ 阶段2：运行时 ============
+FROM docker.m.daocloud.io/library/python:3.11-slim
+
+WORKDIR /app
+
+# 只复制依赖包和代码，不包含pip/编译工具（镜像更小）
+COPY --from=builder /build/packages /app/packages
+COPY backend/app.py /app/
+
+ENV PYTHONPATH=/app/packages
+
+EXPOSE 5000
+
+CMD ["python", "app.py"]
